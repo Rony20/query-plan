@@ -1,0 +1,21 @@
+package com.neome.dto;
+
+import com.neome.dto.base.Sig;
+import com.neome.model.NormalizationResult;
+import com.neome.model.QueryPlan;
+
+public class SigQueryResult extends Sig {
+    private final QueryPlan plan;
+    private final NormalizationResult normalizedQuery;
+    private final boolean cacheHit;
+    private final boolean success;
+    private final String errorMessage;
+
+    public SigQueryResult(QueryPlan plan, NormalizationResult normalizedQuery, boolean cacheHit, boolean success, String errorMessage) {
+        this.plan = plan;
+        this.normalizedQuery = normalizedQuery;
+        this.cacheHit = cacheHit;
+        this.success = success;
+        this.errorMessage = errorMessage;
+    }
+}

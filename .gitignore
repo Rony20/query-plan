@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+.DS_Store
+.idea/
+
+GEMINI.md
+
+# Log file
+*.log
+log/
