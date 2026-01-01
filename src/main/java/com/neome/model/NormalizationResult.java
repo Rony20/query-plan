@@ -36,4 +36,6 @@ public class NormalizationResult {
     public String toString() {
         return "Query: " + normalizedQuery + "\nParameters: " + parameters;
     }
+
+
 }

@@ -17,7 +17,7 @@ public class QueryPlanCache {
     public QueryPlanCache(int capacity) {
         this.maxCapacity = capacity;
         this.metrics = new CacheMetrics();
-        this.cache = new LinkedHashMap<>(capacity, 0.75F, true) {
+        this.cache = new LinkedHashMap<>(capacity + 1, 0.75F, true) {
             @Override
             protected boolean removeEldestEntry(Map.Entry<Long, CacheEntry> eldest) {
                 boolean shouldRemove = size() > maxCapacity;

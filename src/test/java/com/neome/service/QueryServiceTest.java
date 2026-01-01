@@ -1,7 +1,6 @@
 package com.neome.service;
 
 import com.neome.cache.CacheMetrics;
-import com.neome.cache.QueryPlanCache;
 import com.neome.dto.SigQueryResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,8 +12,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class QueryServiceTest {
 
     private QueryService queryService;
-    private QueryPlanCache cache;
-    private CacheMetrics metrics;
 
     @BeforeEach
     void setUp() {
@@ -41,8 +38,8 @@ class QueryServiceTest {
 
         assertTrue(result.isSuccess());
         assertFalse(result.isCacheHit());
-        assertEquals(1, metrics.getCacheMisses());
-        assertEquals(0, metrics.getCacheHits());
+        assertEquals(1, queryService.getMetrics().getCacheMisses());
+        assertEquals(0, queryService.getMetrics().getCacheHits());
     }
 
     @Test
@@ -57,7 +54,7 @@ class QueryServiceTest {
         // Second execution - should hit cache
         SigQueryResult result2 = queryService.execute(sql);
         assertTrue(result2.isCacheHit());
-        assertEquals(1, metrics.getCacheHits());
+        assertEquals(1, queryService.getMetrics().getCacheHits());
     }
 
     @Test
@@ -91,7 +88,7 @@ class QueryServiceTest {
         assertTrue(result2.isSuccess());
         assertFalse(result1.isCacheHit());
         assertFalse(result2.isCacheHit());
-        assertEquals(2, metrics.getCacheMisses());
+        assertEquals(2, queryService.getMetrics().getCacheMisses());
     }
 
     @Test
@@ -184,7 +181,7 @@ class QueryServiceTest {
         SigQueryResult result2 = queryService.execute(sql2);
 
         // Both should normalize to same query structure
-        assertEquals(result1.getNormalizedQuery(), result2.getNormalizedQuery());
+        assertEquals(result1.getNormalizedQuery().getNormalizedQuery(), result2.getNormalizedQuery().getNormalizedQuery());
         // Second should be cache hit since normalized queries are same
         assertTrue(result2.isCacheHit());
     }

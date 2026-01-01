@@ -21,17 +21,25 @@ public class QueryService {
     }
 
     public SigQueryResult execute(String sql) {
-        NormalizationResult normalize = QueryNormalizer.normalize(sql);
-        long cacheKey = normalize.getCacheKey();
-        Optional<QueryPlan> queryPlanOptional = queryPlanCache.get(cacheKey);
-
-        if (queryPlanOptional.isPresent()) {
-            return new SigQueryResult(queryPlanOptional.get(), normalize, true, true, null);
+        if (sql == null) {
+            return new SigQueryResult(null, null, false, false, "Sql query required");
         }
 
-        QueryPlan newQueryPlan = new QueryPlan(UUID.randomUUID().toString(), normalize.getNormalizedQuery());
-        queryPlanCache.put(cacheKey, newQueryPlan);
-        return new SigQueryResult(newQueryPlan, normalize, false, true, null);
+        try {
+            NormalizationResult normalize = QueryNormalizer.normalize(sql);
+            long cacheKey = normalize.getCacheKey();
+            Optional<QueryPlan> queryPlanOptional = queryPlanCache.get(cacheKey);
+
+            if (queryPlanOptional.isPresent()) {
+                return new SigQueryResult(queryPlanOptional.get(), normalize, true, true, null);
+            }
+
+            QueryPlan newQueryPlan = new QueryPlan(UUID.randomUUID().toString(), normalize.getNormalizedQuery());
+            queryPlanCache.put(cacheKey, newQueryPlan);
+            return new SigQueryResult(newQueryPlan, normalize, false, true, null);
+        } catch (RuntimeException e) {
+           return new SigQueryResult(null, null, false, false, e.getMessage());
+        }
     }
 
     public CacheMetrics getMetrics() {

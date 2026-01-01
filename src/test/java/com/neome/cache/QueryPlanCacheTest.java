@@ -86,10 +86,10 @@ class QueryPlanCacheTest {
         // Adding 4th entry should evict the oldest (key 1)
         cache.put(4L, plan4);
 
-        assertNull(cache.get(1L), "Oldest entry should be evicted");
-        assertNotNull(cache.get(2L), "Second entry should still exist");
-        assertNotNull(cache.get(3L), "Third entry should still exist");
-        assertNotNull(cache.get(4L), "New entry should exist");
+        assertTrue(cache.get(1L).isEmpty(), "Oldest entry should be evicted");
+        assertTrue(cache.get(2L).isPresent(), "Second entry should still exist");
+        assertTrue(cache.get(3L).isPresent(), "Third entry should still exist");
+        assertTrue(cache.get(4L).isPresent(), "New entry should exist");
         assertEquals(3, cache.getMetrics().getCurrentCacheSize());
     }
 
@@ -124,8 +124,8 @@ class QueryPlanCacheTest {
         // Add 4th entry - should evict key 2 (oldest unused), not key 1
         cache.put(4L, plan4);
 
-        assertNotNull(cache.get(1L), "Recently accessed entry should not be evicted");
-        assertNull(cache.get(2L), "Least recently used entry should be evicted");
+        assertTrue(cache.get(1L).isPresent(), "Recently accessed entry should not be evicted");
+        assertTrue(cache.get(2L).isEmpty(), "Least recently used entry should be evicted");
     }
 
     @Test

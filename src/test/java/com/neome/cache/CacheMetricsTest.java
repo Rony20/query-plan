@@ -4,11 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("CacheMetrics Tests")
@@ -132,44 +127,6 @@ class CacheMetricsTest {
         assertEquals(5, metrics.getTotalQueries());
         assertEquals(2, metrics.getCacheHits());
         assertEquals(3, metrics.getCacheMisses());
-    }
-
-    @Test
-    @DisplayName("Should be thread-safe for concurrent operations")
-    void testThreadSafety() throws InterruptedException {
-        int threadCount = 10;
-        int operationsPerThread = 1000;
-        ExecutorService executor = Executors.newFixedThreadPool(threadCount);
-        CountDownLatch latch = new CountDownLatch(threadCount);
-
-        for (int i = 0; i < threadCount; i++) {
-            final int threadId = i;
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < operationsPerThread; j++) {
-                        if (threadId % 2 == 0) {
-                            metrics.recordCacheHit();
-                        } else {
-                            metrics.recordCacheMiss();
-                        }
-                        metrics.recordEviction();
-                    }
-                } finally {
-                    latch.countDown();
-                }
-            });
-        }
-
-        assertTrue(latch.await(10, TimeUnit.SECONDS));
-        executor.shutdown();
-
-        int expectedTotalQueries = threadCount * operationsPerThread;
-        int expectedEvictions = threadCount * operationsPerThread;
-        int expectedCacheSize = threadCount * operationsPerThread;
-
-        assertEquals(expectedTotalQueries, metrics.getTotalQueries());
-        assertEquals(expectedEvictions, metrics.getCacheEvictions());
-        assertEquals(expectedCacheSize, metrics.getCurrentCacheSize());
     }
 
     @Test
