@@ -37,12 +37,12 @@ public class HttpServerHandler extends SimpleChannelInboundHandler<FullHttpReque
         }
 
         String uri = request.uri();
-        if (uri.startsWith("/api/v1/execute")) {
+        if (uri.startsWith("/api/query/execute")) {
             handleExecutionRequest(ctx, request);
-        } else if (uri.startsWith("/api/v1/metrics")) {
+        } else if (uri.startsWith("/api/metrics")) {
             handleMatricsRequest(ctx, request);
         } else {
-            sendErrorResponse(ctx, NOT_FOUND, "Endpoint not found. Use /api/v1/normalize");
+            sendErrorResponse(ctx, NOT_FOUND, "Endpoint not found. Use /api/query/execute");
         }
     }
 
