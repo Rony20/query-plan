@@ -46,4 +46,7 @@ public class QueryService {
         return queryPlanCache.getMetrics();
     }
 
+    public void clearCache() {
+        queryPlanCache.clear();
+    }
 }

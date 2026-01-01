@@ -4,10 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 import com.neome.cache.CacheMetrics;
-import com.neome.dto.MsgQuery;
-import com.neome.dto.SigCacheMetrics;
-import com.neome.dto.SigErrorResponse;
-import com.neome.dto.SigQueryResult;
+import com.neome.dto.*;
 import com.neome.dto.base.Sig;
 import com.neome.service.QueryService;
 import io.netty.buffer.Unpooled;
@@ -41,9 +38,22 @@ public class HttpServerHandler extends SimpleChannelInboundHandler<FullHttpReque
             handleExecutionRequest(ctx, request);
         } else if (uri.startsWith("/api/metrics")) {
             handleMatricsRequest(ctx, request);
+        } else if (uri.startsWith("/api/cache/clear")) {
+            handleCacheClearRequest(ctx, request);
         } else {
             sendErrorResponse(ctx, NOT_FOUND, "Endpoint not found. Use /api/query/execute");
         }
+    }
+
+    private void handleCacheClearRequest(ChannelHandlerContext ctx, FullHttpRequest request) {
+        HttpMethod method = request.method();
+        if (!HttpMethod.POST.equals(method)) {
+            sendErrorResponse(ctx, HttpResponseStatus.METHOD_NOT_ALLOWED, "Method %s not allowed".formatted(method));
+            return;
+        }
+
+        queryService.clearCache();
+        sendJsonResponse(ctx, OK, new SigCacheClear(true));
     }
 
     private void handleExecutionRequest(ChannelHandlerContext ctx, FullHttpRequest request) {

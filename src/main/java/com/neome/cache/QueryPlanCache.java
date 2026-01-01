@@ -14,6 +14,8 @@ public class QueryPlanCache {
     private final Map<Long, CacheEntry> cache;
     private final ReadWriteLock readWriteLock = new ReentrantReadWriteLock();
 
+    private volatile long schemaVersion;
+
     public QueryPlanCache(int capacity) {
         this.maxCapacity = capacity;
         this.metrics = new CacheMetrics();
@@ -27,6 +29,7 @@ public class QueryPlanCache {
                 return shouldRemove;
             }
         };
+        this.schemaVersion = 0L;
     }
 
     public Optional<QueryPlan> get(long cacheKey) {
@@ -59,5 +62,17 @@ public class QueryPlanCache {
     public CacheMetrics getMetrics() {
         metrics.updateCacheSize(cache.size());
         return metrics;
+    }
+
+    public void clear() {
+        readWriteLock.writeLock().lock();
+        try {
+             cache.clear();
+             metrics.reset();
+             schemaVersion++;
+        }
+        finally {
+            readWriteLock.writeLock().unlock();
+        }
     }
 }

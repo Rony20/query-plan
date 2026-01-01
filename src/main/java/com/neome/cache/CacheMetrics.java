@@ -77,4 +77,12 @@ public class CacheMetrics {
     public void updateCacheSize(int size) {
         currentCacheSize = size;
     }
+
+    public void reset() {
+        cacheHits.set(0);
+        cacheMisses.set(0);
+        totalQueries.set(0);
+        cacheEvictions.set(0);
+        currentCacheSize = 0;
+    }
 }
