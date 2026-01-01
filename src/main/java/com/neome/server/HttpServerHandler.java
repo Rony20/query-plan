@@ -40,9 +40,22 @@ public class HttpServerHandler extends SimpleChannelInboundHandler<FullHttpReque
             handleMatricsRequest(ctx, request);
         } else if (uri.startsWith("/api/cache/clear")) {
             handleCacheClearRequest(ctx, request);
+        } else if (uri.startsWith("/api/cache/invalidate")) {
+            handleCacheInvalidateRequest(ctx, request);
         } else {
             sendErrorResponse(ctx, NOT_FOUND, "Endpoint not found. Use /api/query/execute");
         }
+    }
+
+    private void handleCacheInvalidateRequest(ChannelHandlerContext ctx, FullHttpRequest request) {
+        HttpMethod method = request.method();
+        if (!HttpMethod.POST.equals(method)) {
+            sendErrorResponse(ctx, HttpResponseStatus.METHOD_NOT_ALLOWED, "Method %s not allowed".formatted(method));
+            return;
+        }
+
+        queryService.invalidateAll();
+        sendJsonResponse(ctx, OK, new SigCacheClear(true));
     }
 
     private void handleCacheClearRequest(ChannelHandlerContext ctx, FullHttpRequest request) {

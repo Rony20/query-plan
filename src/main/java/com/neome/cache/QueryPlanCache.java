@@ -37,6 +37,12 @@ public class QueryPlanCache {
         try {
             CacheEntry cacheEntry = cache.get(cacheKey);
             if (cacheEntry != null) {
+
+                if (cacheEntry.getSchemaVersion() < schemaVersion) {
+                    metrics.recordCacheMiss();
+                    return Optional.empty();
+                }
+
                 metrics.recordCacheHit();
                 return Optional.of(cacheEntry.getQueryPlan());
             }
@@ -52,7 +58,7 @@ public class QueryPlanCache {
     public void put(long cacheKey, QueryPlan newQueryPlan) {
         readWriteLock.writeLock().lock();
         try {
-            cache.put(cacheKey, new CacheEntry(newQueryPlan));
+            cache.put(cacheKey, new CacheEntry(newQueryPlan, schemaVersion));
             metrics.updateCacheSize(cache.size());
         } finally {
             readWriteLock.writeLock().unlock();
@@ -67,12 +73,14 @@ public class QueryPlanCache {
     public void clear() {
         readWriteLock.writeLock().lock();
         try {
-             cache.clear();
-             metrics.reset();
-             schemaVersion++;
-        }
-        finally {
+            cache.clear();
+            metrics.reset();
+        } finally {
             readWriteLock.writeLock().unlock();
         }
+    }
+
+    public void invalidateAll() {
+       schemaVersion++;
     }
 }

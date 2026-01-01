@@ -49,4 +49,8 @@ public class QueryService {
     public void clearCache() {
         queryPlanCache.clear();
     }
+
+    public void invalidateAll() {
+        queryPlanCache.invalidateAll();
+    }
 }
