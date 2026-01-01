@@ -13,12 +13,10 @@ import java.util.UUID;
 
 public class QueryService {
 
-    private final int cacheCapacity;
     private final QueryPlanCache queryPlanCache;
     private final Random random;
 
     public QueryService(int cacheCapacity) {
-        this.cacheCapacity = cacheCapacity;
         this.queryPlanCache = new QueryPlanCache(cacheCapacity);
         this.random = new Random();
     }
