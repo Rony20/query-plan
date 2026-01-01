@@ -1,7 +1,7 @@
 grammar SimpleSQL;
 
 @header {
-package com.neome;
+package com.queryPlan;
 }
 
 // Parser Rules
