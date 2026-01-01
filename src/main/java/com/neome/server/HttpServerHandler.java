@@ -110,7 +110,9 @@ public class HttpServerHandler extends SimpleChannelInboundHandler<FullHttpReque
                     metrics.getCurrentCacheSize(),
                     metrics.getCacheEvictions(),
                     metrics.getCacheHitPercentage(),
-                    metrics.getCacheMissPercentage());
+                    metrics.getCacheMissPercentage(),
+                    Math.round((metrics.getAverageNormalizationTimeMs() * 100.0) / 100.0),
+                    Math.round((metrics.getAveragePlanGenerationTimeMs() * 100.0) / 100.0));
             sendJsonResponse(ctx, HttpResponseStatus.OK, result);
         } catch (JsonSyntaxException e) {
             sendErrorResponse(ctx, BAD_REQUEST, "Invalid JSON format: " + e.getMessage());

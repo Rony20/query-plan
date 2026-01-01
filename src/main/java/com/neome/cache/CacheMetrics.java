@@ -1,6 +1,7 @@
 package com.neome.cache;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class CacheMetrics {
 
@@ -13,6 +14,13 @@ public class CacheMetrics {
     private final AtomicInteger cacheEvictions = new AtomicInteger(0);
 
     private volatile int currentCacheSize = 0;
+
+    private volatile double averageNormalizationTimeMs = 0.0;
+
+    private volatile double averagePlanGenerationTimeMs = 0.0;
+
+    private final AtomicLong totalNormalizationTimeNs = new AtomicLong(0);
+    private final AtomicLong totalPlanGenerationTimeNs = new AtomicLong(0);
 
     public void recordCacheHit() {
         cacheHits.incrementAndGet();
@@ -84,5 +92,29 @@ public class CacheMetrics {
         totalQueries.set(0);
         cacheEvictions.set(0);
         currentCacheSize = 0;
+    }
+
+    public void recordNormalizationTime(long nanos) {
+        long total = totalNormalizationTimeNs.addAndGet(nanos);
+        long queries = totalQueries.get();
+        if (queries > 0) {
+            averageNormalizationTimeMs = (total / (double) queries) / 1_000_000.0;
+        }
+    }
+
+    public void recordPlanGenerationTime(long nanos) {
+        long total = totalPlanGenerationTimeNs.addAndGet(nanos);
+        long misses = cacheMisses.get();
+        if (misses > 0) {
+            averagePlanGenerationTimeMs = (total / (double) misses) / 1_000_000.0;
+        }
+    }
+
+    public double getAverageNormalizationTimeMs() {
+        return averageNormalizationTimeMs;
+    }
+
+    public double getAveragePlanGenerationTimeMs() {
+        return averagePlanGenerationTimeMs;
     }
 }

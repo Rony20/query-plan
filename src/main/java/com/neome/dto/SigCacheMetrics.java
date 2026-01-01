@@ -18,7 +18,11 @@ public class SigCacheMetrics extends Sig {
 
     private final double cacheMissPercentage;
 
-    public SigCacheMetrics(int cacheHits, int cacheMisses, int totalQueries, int currentCacheSize, int cacheEvictions, double cacheHitPercentage, double cacheMissPercentage) {
+    private final double averageNormalizationTimeMs;
+
+    private final double averagePlanGenerationTimeMs;
+
+    public SigCacheMetrics(int cacheHits, int cacheMisses, int totalQueries, int currentCacheSize, int cacheEvictions, double cacheHitPercentage, double cacheMissPercentage, double averageNormalizationTimeMs, double averagePlanGenerationTimeMs) {
         this.cacheHits = cacheHits;
         this.cacheMisses = cacheMisses;
         this.totalQueries = totalQueries;
@@ -26,6 +30,8 @@ public class SigCacheMetrics extends Sig {
         this.cacheEvictions = cacheEvictions;
         this.cacheHitPercentage = cacheHitPercentage;
         this.cacheMissPercentage = cacheMissPercentage;
+        this.averageNormalizationTimeMs = averageNormalizationTimeMs;
+        this.averagePlanGenerationTimeMs = averagePlanGenerationTimeMs;
     }
 
     public int getHits() {
