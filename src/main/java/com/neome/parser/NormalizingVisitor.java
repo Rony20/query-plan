@@ -45,6 +45,7 @@ public class NormalizingVisitor extends com.neome.SimpleSQLBaseVisitor<String> {
         for (com.neome.SimpleSQLParser.ColumnNameContext col : ctx.columnName()) {
             columns.add(visit(col));
         }
+        Collections.sort(columns);
         return String.join(", ", columns);
     }
 
