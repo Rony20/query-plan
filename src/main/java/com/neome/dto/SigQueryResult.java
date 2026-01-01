@@ -18,4 +18,24 @@ public class SigQueryResult extends Sig {
         this.success = success;
         this.errorMessage = errorMessage;
     }
+
+    public QueryPlan getPlan() {
+        return plan;
+    }
+
+    public NormalizationResult getNormalizedQuery() {
+        return normalizedQuery;
+    }
+
+    public boolean isCacheHit() {
+        return cacheHit;
+    }
+
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
 }

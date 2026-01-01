@@ -27,4 +27,32 @@ public class SigCacheMetrics extends Sig {
         this.cacheHitPercentage = cacheHitPercentage;
         this.cacheMissPercentage = cacheMissPercentage;
     }
+
+    public int getHits() {
+        return cacheHits;
+    }
+
+    public int getMisses() {
+        return cacheMisses;
+    }
+
+    public int getTotalQueries() {
+        return totalQueries;
+    }
+
+    public int getCacheSize() {
+        return currentCacheSize;
+    }
+
+    public int getEvictions() {
+        return cacheEvictions;
+    }
+
+    public double getCacheHitPercentage() {
+        return cacheHitPercentage;
+    }
+
+    public double getCacheMissPercentage() {
+        return cacheMissPercentage;
+    }
 }
