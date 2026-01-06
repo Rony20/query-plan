@@ -1,21 +1,40 @@
-## AI USAGE
+# AI Usage Clarification
 
-### ANTLR
-1. I have used AI to help generate [SimpleSQL.g4](src/main/antlr/SimpleSQL.g4) grammar file for simple SQL. I have used AI here because I was not fluent in generating antlr grammar, and to get this project working I needed better grammar.
-2. I have also used AI to know how I can convert SQL query to a normalized query, which helped me build [NormalizingVisitor.java](src/main/java/com/queryPlan/parser/NormalizingVisitor.java)
+## What I Used AI For
 
-### Tests
-1. I have taken the help of an AI to suggest the name of the test cases in test suite [test](src/test)
+I used AI to help with a few specific things where I needed to learn new tech quickly:
 
-### Document
-1. [CACHING_DESIGN.md](CACHING_DESIGN.md) is generated using AI for better diagrams and readability.
+**ANTLR Grammar** (`SimpleSQL.g4`)
+- Used AI to learn ANTLR syntax since I hadn't worked with it before
+- Got help with basic lexer/parser structure
+- Then I extended it myself to handle nested queries, subqueries in IN clauses, and scalar subqueries
 
-## My Design decisions
-1. [QueryPlanCache.java](src/main/java/com/queryPlan/cache/QueryPlanCache.java) was build by my own design decisions.
-   1. I designed the LRU cache to cache the most relevant queries.
-   2. Reentrant locks were added to allow multiple reads, and only when writing the cache, other read and write will be blocked.
-   3. Schema version validation was added to invalidate the cache when underlying schema for the queries change.
-2. [CacheMetrics.java](src/main/java/com/queryPlan/cache/CacheMetrics.java) is implemented to track the caching performance and matrics.
-3. [ParameterBinding.java](src/main/java/com/queryPlan/model/ParameterBinding.java) is added to extract the parameters from the query, which later can be used to execute the query plan.
-4. [QueryPlan.java](src/main/java/com/queryPlan/model/QueryPlan.java) is just a mock class for the query plan, because focus here was the caching mechanism.
-5. [server](src/main/java/com/queryPlan/server) is implemented to expose the API's for the query service.
+**Visitor Pattern** (`NormalizingVisitor.java`)
+- Got guidance on implementing ANTLR visitor pattern
+- AI helped with the basic structure, then I implemented all the actual normalization logic
+- The predicate sorting, parameter extraction, and nested query handling are my code
+
+**Documentation** (`CACHING_DESIGN.md`)
+- Used AI to format the documentation nicely and create ASCII diagrams
+
+**Test Naming**
+- Got suggestions for descriptive test names and edge cases to consider
+- I wrote all the actual test implementations
+
+## What I Designed and Built
+
+The core stuff is all mine:
+
+**Cache Implementation** - I designed the LRU eviction using LinkedHashMap, the ReadWriteLock for concurrency (since queries are mostly reads), and the schema version counter for lazy invalidation.
+
+**Metrics** - Decided what to track (hits, misses, evictions, timing) and implemented atomic operations for thread safety.
+
+**Parameter Binding** - Came up with the idea to extract parameters during normalization so query plans can be reused across different values.
+
+**API Server** - Built the REST endpoints using Java's HttpServer (no frameworks) to keep it simple.
+
+**Overall Architecture** - The whole idea of a semantic query cache with normalization, schema versioning, and the way it all fits together is my design.
+
+## Why This Matters
+
+I wanted to be upfront about using AI as a learning tool. I didn't use it to write code I don't understand. Everything AI helped with, I reviewed, modified, extended, and tested myself. The architecture and all key design decisions are mine.
