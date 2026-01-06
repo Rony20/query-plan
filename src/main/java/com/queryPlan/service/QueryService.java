@@ -48,14 +48,14 @@ public class QueryService {
 
         // Simulate random processing delay between 50,000 and 5,000,000 nanoseconds
         long delayNanos = 50_000 + random.nextInt(49_50_001);
-        startTime = System.nanoTime();
-        while (System.nanoTime() - startTime < delayNanos) {
+        long planStartTime = System.nanoTime();
+        while (System.nanoTime() - planStartTime < delayNanos) {
             // Busy wait
         }
         QueryPlan newQueryPlan = new QueryPlan(UUID.randomUUID().toString(), normalize.getNormalizedQuery());
-        endTime = System.nanoTime();
+        long planEndTime = System.nanoTime();
 
-        queryPlanCache.getMetrics().recordPlanGenerationTime(endTime - startTime);
+        queryPlanCache.getMetrics().recordPlanGenerationTime(planEndTime - planStartTime);
 
         queryPlanCache.put(cacheKey, newQueryPlan);
         return new SigQueryResult(newQueryPlan, normalize, false, true, null);

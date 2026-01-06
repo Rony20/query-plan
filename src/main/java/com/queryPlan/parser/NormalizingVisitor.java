@@ -25,7 +25,7 @@ public class NormalizingVisitor extends com.queryPlan.SimpleSQLBaseVisitor<Strin
         sb.append("SELECT ");
         sb.append(visit(ctx.selectList()));
         sb.append(" FROM ");
-        sb.append(visit(ctx.tableName()));
+        sb.append(visit(ctx.tableSource()));
 
         if (ctx.whereClause() != null) {
             sb.append(" ");
@@ -92,6 +92,16 @@ public class NormalizingVisitor extends com.queryPlan.SimpleSQLBaseVisitor<Strin
 
     @Override
     public String visitPredicate(com.queryPlan.SimpleSQLParser.PredicateContext ctx) {
+        if (ctx.IN() != null) {
+            String left = visit(ctx.columnName(0));
+            String subquery = visit(ctx.selectStatement());
+            if (ctx.NOT() != null) {
+                return left + " NOT IN (" + subquery + ")";
+            } else {
+                return left + " IN (" + subquery + ")";
+            }
+        }
+
         String left = visit(ctx.columnName(0));
         String operator = visit(ctx.comparisonOperator());
         String right;
@@ -117,6 +127,24 @@ public class NormalizingVisitor extends com.queryPlan.SimpleSQLBaseVisitor<Strin
     }
 
     @Override
+    public String visitTableSource(com.queryPlan.SimpleSQLParser.TableSourceContext ctx) {
+        if (ctx.tableName() != null) {
+            return visit(ctx.tableName());
+        } else {
+            StringBuilder sb = new StringBuilder();
+            sb.append("(");
+            sb.append(visit(ctx.selectStatement()));
+            sb.append(")");
+
+            if (ctx.IDENTIFIER() != null) {
+                sb.append(" ").append(ctx.IDENTIFIER().getText().toLowerCase());
+            }
+
+            return sb.toString();
+        }
+    }
+
+    @Override
     public String visitTableName(com.queryPlan.SimpleSQLParser.TableNameContext ctx) {
         return ctx.IDENTIFIER().getText().toLowerCase();
     }
@@ -131,6 +159,10 @@ public class NormalizingVisitor extends com.queryPlan.SimpleSQLBaseVisitor<Strin
         if (ctx.NULL() != null) {
             extractedParameters.add(new ParameterBinding(parameterPosition++, "NULL", ParameterBinding.ParameterType.NULL));
             return "NULL";
+        }
+
+        if (ctx.selectStatement() != null) {
+            return "(" + visit(ctx.selectStatement()) + ")";
         }
 
         // Extract parameter and replace with placeholder

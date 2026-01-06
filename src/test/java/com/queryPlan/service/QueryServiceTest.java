@@ -287,4 +287,88 @@ class QueryServiceTest {
         CacheMetrics metricsResult = queryService.getMetrics();
         assertEquals(50.0, metricsResult.getCacheHitPercentage(), 0.01);
     }
+
+    @Test
+    @DisplayName("Should handle subquery in FROM clause")
+    void testSubqueryInFromClause() {
+        String sql = "SELECT * FROM (SELECT id FROM users WHERE age > 18) AS subquery";
+        SigQueryResult result = queryService.execute(sql);
+
+        assertTrue(result.isSuccess());
+        assertNotNull(result.getPlan());
+        assertNotNull(result.getNormalizedQuery());
+    }
+
+    @Test
+    @DisplayName("Should handle subquery in WHERE clause with IN")
+    void testSubqueryWithIn() {
+        String sql = "SELECT * FROM orders WHERE user_id IN (SELECT id FROM users WHERE status = 'active')";
+        SigQueryResult result = queryService.execute(sql);
+
+        assertTrue(result.isSuccess());
+        assertNotNull(result.getPlan());
+        assertNotNull(result.getNormalizedQuery());
+    }
+
+    @Test
+    @DisplayName("Should handle subquery in WHERE clause with NOT IN")
+    void testSubqueryWithNotIn() {
+        String sql = "SELECT * FROM products WHERE category_id NOT IN (SELECT id FROM categories WHERE archived = 'true')";
+        SigQueryResult result = queryService.execute(sql);
+
+        assertTrue(result.isSuccess());
+        assertNotNull(result.getPlan());
+        assertNotNull(result.getNormalizedQuery());
+    }
+
+    @Test
+    @DisplayName("Should handle scalar subquery in comparison")
+    void testScalarSubquery() {
+        String sql = "SELECT * FROM employees WHERE salary > (SELECT salary FROM employees WHERE id = 1)";
+        SigQueryResult result = queryService.execute(sql);
+
+        assertTrue(result.isSuccess());
+        assertNotNull(result.getPlan());
+        assertNotNull(result.getNormalizedQuery());
+    }
+
+    @Test
+    @DisplayName("Should generate consistent normalized query for nested queries")
+    void testNestedQueryNormalizationConsistency() {
+        String sql1 = "SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE total > 100)";
+        String sql2 = "SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE total > 500)";
+
+        SigQueryResult result1 = queryService.execute(sql1);
+        SigQueryResult result2 = queryService.execute(sql2);
+
+        assertTrue(result1.isSuccess());
+        assertTrue(result2.isSuccess());
+
+        assertEquals(result1.getNormalizedQuery().getNormalizedQuery(), result2.getNormalizedQuery().getNormalizedQuery());
+        assertTrue(result2.isCacheHit());
+    }
+
+    @Test
+    @DisplayName("Should handle deeply nested subqueries")
+    void testDeeplyNestedSubqueries() {
+        String sql = "SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE product_id IN (SELECT id FROM products WHERE category = 'electronics'))";
+        SigQueryResult result = queryService.execute(sql);
+
+        assertTrue(result.isSuccess());
+        assertNotNull(result.getPlan());
+        assertNotNull(result.getNormalizedQuery());
+    }
+
+    @Test
+    @DisplayName("Should cache nested queries correctly")
+    void testNestedQueryCaching() {
+        String sql = "SELECT * FROM orders WHERE user_id IN (SELECT id FROM users WHERE age > 18)";
+
+        SigQueryResult result1 = queryService.execute(sql);
+        assertFalse(result1.isCacheHit());
+
+        SigQueryResult result2 = queryService.execute(sql);
+        assertTrue(result2.isCacheHit());
+        assertEquals(result1.getPlan().getPlanId(), result2.getPlan().getPlanId());
+    }
 }

@@ -10,7 +10,7 @@ sqlStatement
     ;
 
 selectStatement
-    : SELECT selectList FROM tableName whereClause?
+    : SELECT selectList FROM tableSource whereClause?
     ;
 
 selectList
@@ -34,6 +34,8 @@ andOr
 predicate
     : columnName comparisonOperator value
     | columnName comparisonOperator columnName
+    | columnName IN LPAREN selectStatement RPAREN
+    | columnName NOT IN LPAREN selectStatement RPAREN
     ;
 
 comparisonOperator
@@ -43,6 +45,11 @@ comparisonOperator
     | GT
     | LTE
     | GTE
+    ;
+
+tableSource
+    : tableName
+    | LPAREN selectStatement RPAREN (AS? IDENTIFIER)?
     ;
 
 tableName
@@ -57,6 +64,7 @@ value
     : NUMBER
     | STRING
     | NULL
+    | LPAREN selectStatement RPAREN
     ;
 
 // Lexer Rules
@@ -65,10 +73,15 @@ FROM        : F R O M ;
 WHERE       : W H E R E ;
 AND         : A N D ;
 OR          : O R ;
+IN          : I N ;
+NOT         : N O T ;
+AS          : A S ;
 NULL        : N U L L ;
 
 STAR        : '*' ;
 COMMA       : ',' ;
+LPAREN      : '(' ;
+RPAREN      : ')' ;
 EQ          : '=' ;
 NEQ         : '!=' | '<>' ;
 LT          : '<' ;
